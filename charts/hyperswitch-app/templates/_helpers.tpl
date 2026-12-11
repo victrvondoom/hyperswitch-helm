@@ -204,8 +204,10 @@ Allow the release namespace to be overridden for multi-namespace deployments
         {{- else -}}
             {{- include "postgresql.host" . -}}
         {{- end -}}
-    {{- else if .Values.externalPostgresql.enabled }}
+    {{- else if and .Values.externalPostgresql.enabled .Values.externalPostgresql.readOnly.enabled }}
         {{- tpl (.Values.externalPostgresql.readOnly.host | toString) . -}}
+    {{- else if .Values.externalPostgresql.enabled }}
+        {{- include "postgresql.host" . -}}
     {{- end -}}
 {{- end -}}
 
@@ -241,8 +243,10 @@ Allow the release namespace to be overridden for multi-namespace deployments
 {{- define "postgresqlreplica.username" -}}
     {{- if .Values.postgresql.enabled }}
         {{- printf "%s" .Values.postgresql.global.postgresql.auth.username  -}}
-    {{- else if .Values.externalPostgresql.enabled }}
+    {{- else if and .Values.externalPostgresql.enabled .Values.externalPostgresql.readOnly.enabled }}
         {{- printf "%s" .Values.externalPostgresql.readOnly.auth.username -}}
+    {{- else if .Values.externalPostgresql.enabled }}
+        {{- include "postgresql.username" . -}}
     {{- end -}}
 {{- end -}}
 
@@ -250,8 +254,10 @@ Allow the release namespace to be overridden for multi-namespace deployments
 {{- define "postgresqlreplica.database" -}}
     {{- if .Values.postgresql.enabled }}
         {{- printf "%s" .Values.postgresql.global.postgresql.auth.database  -}}
-    {{- else if .Values.externalPostgresql.enabled }}
+    {{- else if and .Values.externalPostgresql.enabled .Values.externalPostgresql.readOnly.enabled }}
         {{- printf "%s" .Values.externalPostgresql.readOnly.auth.database -}}
+    {{- else if .Values.externalPostgresql.enabled }}
+        {{- include "postgresql.database" . -}}
     {{- end -}}
 {{- end -}}
 
@@ -382,13 +388,15 @@ Allow the release namespace to be overridden for multi-namespace deployments
     {{- else -}}
       {{- include "postgresql.default.secret.name" . -}}
     {{- end -}}
-  {{- else if .Values.externalPostgresql.enabled -}}
+  {{- else if and .Values.externalPostgresql.enabled .Values.externalPostgresql.readOnly.enabled -}}
     {{- $passwordConfig := .Values.externalPostgresql.readOnly.auth.password -}}
     {{- if eq (include "postgresql.password.uses.secretRef" $passwordConfig) "true" -}}
       {{- tpl ($passwordConfig._secretRef.name | toString) . -}}
     {{- else -}}
       {{- include "postgresql.default.secret.name" . -}}
     {{- end -}}
+  {{- else if .Values.externalPostgresql.enabled -}}
+    {{- include "postgresql.master.password.secret" . -}}
   {{- end -}}
 {{- end -}}
 
@@ -401,13 +409,15 @@ Allow the release namespace to be overridden for multi-namespace deployments
     {{- else -}}
       {{- printf "password" -}}
     {{- end -}}
-  {{- else if .Values.externalPostgresql.enabled -}}
+  {{- else if and .Values.externalPostgresql.enabled .Values.externalPostgresql.readOnly.enabled -}}
     {{- $passwordConfig := .Values.externalPostgresql.readOnly.auth.password -}}
     {{- if eq (include "postgresql.password.uses.secretRef" $passwordConfig) "true" -}}
       {{- printf "%s" $passwordConfig._secretRef.key -}}
     {{- else -}}
       {{- printf "readOnlyPassword" -}}
     {{- end -}}
+  {{- else if .Values.externalPostgresql.enabled -}}
+    {{- include "postgresql.master.password.key" . -}}
   {{- end -}}
 {{- end -}}
 
