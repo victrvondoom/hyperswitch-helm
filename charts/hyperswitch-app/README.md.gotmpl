@@ -9,6 +9,13 @@ This section outlines cloud-provider agnostic deployment steps for easy installa
 
 ## Installation
 
+### Custom pod labels
+
+Use `global.labels` or the workload's `labels` map for additional pod labels.
+Chart-generated keys, including `app` and `app.kubernetes.io/instance`, take
+precedence. Use distinct keys for your own labels so the workload and Service
+selectors continue to match.
+
 ### Upgrading to App Server v1.131.0
 
 - Replace custom `server.configs.superposition.polling_interval` and `request_timeout` overrides

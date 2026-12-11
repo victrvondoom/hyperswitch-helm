@@ -14,6 +14,16 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 app.kubernetes.io/managed-by: {{ .Release.Service }}
 {{- end -}}
 
+{{/*
+Render pod labels once. Chart-generated labels take precedence so user labels
+cannot change the workload selector or labels consumed by rollout analysis.
+*/}}
+{{- define "hyperswitch.podLabels" -}}
+{{- $common := include "hyperswitch.labels" .root | fromYaml -}}
+{{- $generated := mergeOverwrite $common .generated -}}
+{{- mergeOverwrite (dict) .custom $generated | toYaml -}}
+{{- end -}}
+
 # Define `hyperswitch.chart` template
 {{- define "hyperswitch.chart" -}}
 {{- printf "%s-%s" .Chart.Name .Chart.Version | replace "+" "_" | trunc 63 | trimSuffix "-" -}}

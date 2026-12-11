@@ -36,12 +36,11 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
       labels:
-        app: {{ include "hyperswitch-consumer.name" . }}
-        version: {{ include "version.suffix" (.Values.services.consumer.version | toString) | quote }}
-        {{- include "hyperswitch.labels" . | nindent 8 }}
-        {{- with (.Values.consumer.labels | default .Values.global.labels) }}
-        {{- toYaml . | nindent 8 }}
-        {{- end }}
+        {{- $name := include "hyperswitch-consumer.name" . }}
+        {{- $version := include "version.suffix" (.Values.services.consumer.version | toString) }}
+        {{- $generated := dict "app" $name "version" $version "app.kubernetes.io/instance" .Release.Name }}
+        {{- $custom := .Values.consumer.labels | default .Values.global.labels | default dict }}
+        {{- include "hyperswitch.podLabels" (dict "root" . "generated" $generated "custom" $custom) | nindent 8 }}
     spec:
       {{- with include "hyperswitch.multiAz.topologySpreadConstraints" (dict "root" . "component" "consumer" "name" (include "hyperswitch-consumer.name" .)) }}
       {{- . | nindent 6 }}

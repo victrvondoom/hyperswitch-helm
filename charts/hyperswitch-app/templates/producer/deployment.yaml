@@ -29,12 +29,11 @@ spec:
   template:
     metadata:
       labels:
-        app: {{ include "hyperswitch-producer.name" . }}
-        version: {{ include "version.suffix" (.Values.services.producer.version | toString) | quote }}
-        {{- include "hyperswitch.labels" . | nindent 8 }}
-        {{- with (.Values.producer.labels | default .Values.global.labels) }}
-        {{- toYaml . | nindent 8 }}
-        {{- end }}
+        {{- $name := include "hyperswitch-producer.name" . }}
+        {{- $version := include "version.suffix" (.Values.services.producer.version | toString) }}
+        {{- $generated := dict "app" $name "version" $version "app.kubernetes.io/instance" .Release.Name }}
+        {{- $custom := .Values.producer.labels | default .Values.global.labels | default dict }}
+        {{- include "hyperswitch.podLabels" (dict "root" . "generated" $generated "custom" $custom) | nindent 8 }}
       annotations:
         checksum/producer-config: {{ include (print $.Template.BasePath "/producer/configmap.yaml") . | sha256sum }}
         checksum/hyperswitch-configs: {{ include (print $.Template.BasePath "/misc/configmap.yaml") . | sha256sum }}

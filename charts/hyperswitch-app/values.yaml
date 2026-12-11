@@ -82,7 +82,7 @@ global:
   # traffic.sidecar.istio.io/excludeOutboundIPRanges: 10.23.6.12/32
   # -- Annotations that are to be added the the deployments
   annotations: {}
-  # -- Labels to be added to the all the deployments and their pods
+  # -- Default extra pod labels. Chart-generated labels take precedence on key collisions.
   labels:
     managedBy: hyperswitch
   # -- Environmant variables that are to be used by the hyperswitch application services

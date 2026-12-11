@@ -273,16 +273,12 @@ spec:
         {{- toYaml . | nindent 8 }}
         {{- end }}
       labels:
-        app: {{ $name }}
-        version: {{ include "version.suffix" $version | quote }}
-        image-version: {{ include "hyperswitch.router.imageVersion" . | quote }}
-        {{- include "hyperswitch.labels" $root | nindent 8 }}
+        {{- $generated := dict "app" $name "version" (include "version.suffix" $version) "image-version" (include "hyperswitch.router.imageVersion" .) "app.kubernetes.io/instance" $root.Release.Name }}
         {{- if $key }}
-        hyperswitch.io/router-service: {{ $key | kebabcase | quote }}
+        {{- $_ := set $generated "hyperswitch.io/router-service" ($key | kebabcase) }}
         {{- end }}
-        {{- with ($svc.labels | default ($server.labels | default $global.labels)) }}
-        {{- toYaml . | nindent 8 }}
-        {{- end }}
+        {{- $custom := $svc.labels | default ($server.labels | default $global.labels) | default dict }}
+        {{- include "hyperswitch.podLabels" (dict "root" $root "generated" $generated "custom" $custom) | nindent 8 }}
     spec:
       {{- with ($svc.tolerations | default (default $global.tolerations $server.tolerations)) }}
       tolerations:
